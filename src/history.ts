@@ -112,10 +112,11 @@ export interface Rider {
   pct: number;
   calls: number;
   worst: number;
-  /** ms behind the leader; 0 for the leader. */
-  gap: number;
+  /** Share of the mean frame time over the window, in percent; 0 for DNF riders and the game row. */
+  share: number;
   rank: number;
-  isLeader: boolean;
+  /** The most expensive running mod. Never the game row. */
+  isSlowest: boolean;
   dnf: boolean;
   /** Seconds since the rider last reported, for DNF riders. */
   silentFor: number;
@@ -204,9 +205,9 @@ export function computeStandings(store: HistoryStore, winMs: number, now: number
     pct: frameMsAvg > 0 ? (unMs / frameMsAvg) * 100 : 0,
     calls: 0,
     worst: 0,
-    gap: 0,
+    share: 0,
     rank: 0,
-    isLeader: false,
+    isSlowest: false,
     dnf: false,
     silentFor: 0,
     unattributed: true,
@@ -230,9 +231,9 @@ export function computeStandings(store: HistoryStore, winMs: number, now: number
       pct: dnf ? 0 : mean(rows.map((x) => x.pct)),
       calls: dnf ? 0 : mean(rows.map((x) => x.calls)),
       worst: dnf ? 0 : Math.max(...rows.map((x) => x.max)),
-      gap: 0,
+      share: 0,
       rank: 0,
-      isLeader: false,
+      isSlowest: false,
       dnf,
       silentFor: Math.max(0, silentMs / 1000),
       unattributed: isUnattributed(info.group),
@@ -243,20 +244,26 @@ export function computeStandings(store: HistoryStore, winMs: number, now: number
     }
   }
 
-  const running = riders.filter((r) => !r.dnf).sort((a, b) => b.ms - a.ms || (a.key < b.key ? -1 : 1));
+  // The game row (time inside no section) is most of every frame, so it follows the mods instead of racing them,
+  // as in the in-game overlay: the slowest mark and the ranks are among the mods only. Each mod's share is its ms
+  // over the mean frame ms of the same window, computed here so it works with any Snitch version.
+  const byMs = (a: Rider, b: Rider) => b.ms - a.ms || (a.key < b.key ? -1 : 1);
+  const running = riders.filter((r) => !r.dnf && !r.unattributed).sort(byMs);
+  const game = riders.filter((r) => !r.dnf && r.unattributed).sort(byMs);
   const stopped = riders.filter((r) => r.dnf).sort((a, b) => a.silentFor - b.silentFor);
-  const lead = running[0]?.ms ?? 0;
   running.forEach((r, i) => {
     r.rank = i + 1;
-    r.isLeader = i === 0;
-    r.gap = lead - r.ms;
+    r.isSlowest = i === 0;
+    r.share = frameMsAvg > 0 ? (r.ms / frameMsAvg) * 100 : 0;
   });
-  const ordered = [...running, ...stopped];
+  const ordered = [...running, ...game, ...stopped];
+  // The bar scale still fits the largest running row, game included, so no bar is cut off.
+  const largest = Math.max(0, ...running.map((r) => r.ms), ...game.map((r) => r.ms));
 
   return {
     riders: ordered,
     frame,
-    scaleMax: niceCeil(lead),
+    scaleMax: niceCeil(largest),
     unattributedShare: frameMsAvg > 0 ? (unMs / frameMsAvg) * 100 : 0,
     bibs,
     modMs,

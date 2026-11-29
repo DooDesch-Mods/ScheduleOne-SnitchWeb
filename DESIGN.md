@@ -144,7 +144,7 @@ components:
 
 **Creative North Star: "The Broadcast Classification"**
 
-Snitch reads a frame the way a stage-race broadcast reads a peloton. Every timed section is a rider, every mod is a team with one number and one colour, and the screen is a live classification: who leads, by how much, and who stopped reporting. The page is built from broadcast furniture, not dashboard furniture: navy title bands over white sheets, condensed uppercase figures, a yellow marker that belongs to exactly one row at a time. The culprit is never found by sorting; the standings are already sorted, and the leader sits on top.
+Snitch reads a frame the way a stage-race broadcast reads a peloton. Every timed section is a rider, every mod is a team with one number and one colour, and the screen is a live classification: which mod costs the most, what share of the frame each takes, and who stopped reporting. The page is built from broadcast furniture, not dashboard furniture: navy title bands over white sheets, condensed uppercase figures, a yellow marker that belongs to exactly one row at a time. The culprit is never found by sorting; the standings are already sorted, and the leader sits on top.
 
 The system is dense and flat. Numbers are large, tabular and always carry their unit; prose is short and set in a plain grotesque. Depth comes from the navy-on-white contrast of headers and bars, never from shadows. The same rules hold on three surfaces: the desktop dashboard (depth, chart, every panel), the phone remote (one portrait column, big tap targets, actions pinned to a navy bottom bar) and the in-game overlay (a compact bottom-anchored card rendered through Sideload's CSS subset, with inline hex values instead of custom properties).
 
@@ -153,7 +153,7 @@ PRODUCT.md binds one visual commitment: Snitch has its own identity on all three
 **Key Characteristics:**
 - Navy title bands over white sheets on a cool grey ground.
 - Barlow Condensed for every figure, header and button; Barlow for sentences.
-- One yellow leader marker, one bib and team colour per mod, everywhere.
+- One yellow marker on the slowest mod, one bib and team colour per mod, everywhere.
 - Bars are literal milliseconds on one shared scale.
 - Flat surfaces; the only travelling motion is a rank change.
 
@@ -165,8 +165,8 @@ A navy-white-grey broadcast palette with one jersey yellow, two classification c
 - **Broadcast Navy** (#14213d): the system's voice. Top bar, card header bands, phone bottom action bar, chart line and average line, chart hover box, filled toggles and slider thumbs, state-distribution bars. Also the body text colour (`--ink` is the same value), so text and furniture read as one material.
 
 ### Secondary
-- **Jersey Yellow** (#f2c200): the leader, and nothing else. Appears as the 8px edge bar on the leading row and the "Leader" tag in its gap column.
-- **Leader Wash** (#fff6cc): the background tint of the leading row only, so the yellow marker reads as a jersey on a highlighted line rather than a stray stripe.
+- **Jersey Yellow** (#f2c200): the slowest mod, and nothing else. Appears as the 8px edge bar on its row and the "Slowest" tag in its share column.
+- **Leader Wash** (#fff6cc): the background tint of the slowest mod's row only, so the yellow marker reads as a jersey on a highlighted line rather than a stray stripe.
 
 ### Tertiary
 - **Classification Green** (#137a37): "OK" marks beside counters and states. Always a word plus an icon, never a colour field. The direction sketch named a brighter green; the build darkened it so the mark holds contrast on white, and the build value is the rule.
@@ -205,7 +205,7 @@ A navy-white-grey broadcast palette with one jersey yellow, two classification c
 - **Headline** (700, 20-22px, line-height 1.1-1.2, 0.04em, uppercase): card header bands, mod panel titles, the "Mod panels" band heading.
 - **Figure** (700, 24-26px, line-height 1): rank positions, FPS and frame-ms stats, counter and slider values. 34px for the phone's frame-time figure.
 - **Title** (600, 18-20px, line-height 1): gaps ("+0.42 ms"), panel ms readouts.
-- **Label** (700, 15-18px, line-height 1, 0.04-0.06em, uppercase): button text, OK/DNF marks, log levels, the "Leader" tag. Window control and log chips use 600.
+- **Label** (700, 15-18px, line-height 1, 0.04-0.06em, uppercase): button text, OK/DNF marks, log levels, the "Slowest" tag. Window control and log chips use 600.
 - **Body** (400, 15px, line-height 1.35): rider names (600), panel text (14px/1.45), notices.
 - **Caption** (400, 13px): units, header notes, axis labels, scale legend.
 
@@ -227,7 +227,7 @@ The phone remote is one 520px column on the grey ground with 12px gutters: a sti
 The overlay is a single card anchored to the bottom of its canvas so it never covers the centre of play: navy header with wordmark, summary and window control, a control row, the standings rows, and an expandable scroll area for mod panels.
 
 ### Standings geometry
-Each standings row is a four-column grid: position (34px), bib (34px), name with bar beneath (flexible), gap (84px), with 10px column gaps and 54px rows on the dashboard. The compact form (phone, narrow screens) is 26 / 30 / flexible / 74px with 8px gaps and moves the ms readout under the bar. A scale legend under the list shows a 1 ms reference bar and the 0 to max range.
+Each standings row is a four-column grid: position (34px), bib (34px), name with bar beneath (flexible), share (84px), with 10px column gaps and 54px rows on the dashboard. The compact form (phone, narrow screens) is 26 / 30 / flexible / 74px with 8px gaps and moves the ms readout under the bar. A scale legend under the list shows a 1 ms reference bar, the 0 to max range and the line "ms = time per frame. 16.7 ms = 60 fps."
 
 ### Named Rules
 **The One Window Rule.** One control (10 s / 30 s / 2 min) sets the window, and every number on the surface (stats, standings, gaps, panel ms, chart) is computed over it. No card has its own time range.
@@ -246,7 +246,7 @@ Flat. No surface casts a shadow. Separation comes from the tonal step between th
 
 ## Shapes
 
-Corners are barely softened. Cards, buttons, window controls, chips and inputs share a 4px radius; bibs and the leader tag use 3px; rider bars are square at the origin and 2px-rounded at the tip, so they read as measured lengths starting at zero. The two round forms are functional: the switch track (14px) with its round knob, and the slider thumb. Mod panels carry a 6px top edge in their team colour; the leading row carries an 8px yellow left edge. The DNF bar is a hatched strip (6px dash, 4px gap) in retired grey.
+Corners are barely softened. Cards, buttons, window controls, chips and inputs share a 4px radius; bibs and the slowest tag use 3px; rider bars are square at the origin and 2px-rounded at the tip, so they read as measured lengths starting at zero. The two round forms are functional: the switch track (14px) with its round knob, and the slider thumb. Mod panels carry a 6px top edge in their team colour; the leading row carries an 8px yellow left edge. The DNF bar is a hatched strip (6px dash, 4px gap) in retired grey.
 
 ## Components
 
@@ -284,11 +284,12 @@ Condensed uppercase filters on the navy log header, 1px On-Navy Rule outline; th
 ### Live Standings (signature)
 The classification itself.
 - **Order:** running riders by mean ms per frame over the window, descending; ties by key. Retired riders follow, most recently silent first.
-- **Row:** position figure, bib, rider name (with the mod name in slate when the label does not already contain it), ms readout, a bar in the team colour, and the gap column.
-- **Gap column:** the leader shows a yellow "Leader" tag; every other running rider shows "+x.xx ms" behind the leader; a retired rider shows a red "DNF".
-- **Leader:** 8px jersey-yellow edge bar plus the leader wash.
-- **Bar:** width is the rider's ms divided by the shared scale maximum, capped at 100%, minimum 2px. The scale maximum is the first step of 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 33, 50, 100, 250, 500, 1000 that reaches the leader's ms. The overlay uses the same ladder.
-- **Overtake:** rows stay in stable DOM order and move by translateY over 180ms (cubic-bezier(0.16, 1, 0.3, 1)), so the yellow marker visibly passes to the new leader.
+- **Row:** position figure, bib, rider name (with the mod name in slate when the label does not already contain it), ms readout, a bar in the team colour, and the share column.
+- **Share column:** the slowest mod shows a yellow "Slowest" tag; every other running mod shows its share of the frame (its ms over the mean frame ms of the window) as "2 %", below one percent "<1 %"; the game row stays empty; a retired rider shows a red "DNF".
+- **Game row:** the time inside no section follows the mods without a position and never takes the slowest mark, as in the in-game overlay.
+- **Slowest:** 8px jersey-yellow edge bar plus the leader wash.
+- **Bar:** width is the rider's ms divided by the shared scale maximum, capped at 100%, minimum 2px. The scale maximum is the first step of 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 33, 50, 100, 250, 500, 1000 that reaches the largest running row's ms. The overlay uses the same ladder.
+- **Overtake:** rows stay in stable DOM order and move by translateY over 180ms (cubic-bezier(0.16, 1, 0.3, 1)), so the yellow marker visibly passes to the new slowest mod.
 - **Detail:** each row is focusable and carries ms, share of frame, calls per frame and worst frame in its tooltip and accessible name.
 
 ### Bib and Team Identity (signature)
@@ -307,7 +308,7 @@ There is none beyond the top bar. The dashboard is one scrolling page; the phone
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep jersey yellow (#f2c200) on the leading row alone: the 8px edge bar, the "Leader" tag and the #fff6cc wash.
+- **Do** keep jersey yellow (#f2c200) on the slowest mod's row alone: the 8px edge bar, the "Slowest" tag and the #fff6cc wash.
 - **Do** derive every bib and team colour from the shared identity rules, so a mod looks the same in the overlay, the dashboard and the phone.
 - **Do** draw every rider bar on the one shared scale and show the scale legend under the list.
 - **Do** keep a rider that stopped reporting on the table as DNF, with the time since its last report.
