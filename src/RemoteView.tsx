@@ -10,7 +10,7 @@ const PREVIEW_ROWS = 5;
 
 /**
  * The phone remote: the same race language as the dashboard in one portrait column. The standings list shows
- * the leader and the gaps, the bottom bar holds Start/Stop, and every mod panel keeps its toggles, sliders and
+ * the slowest mod and each mod's share of the frame, the bottom bar holds Start/Stop, and every mod panel keeps its toggles, sliders and
  * actions as large tap targets. Rendered when the URL carries #remote or the phone joins through the relay.
  */
 export function RemoteView({ conn }: { conn: SnitchConn }) {

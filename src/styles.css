@@ -188,6 +188,7 @@ a { color: var(--navy); text-underline-offset: 3px; }
 .stand-scale-track { display: flex; align-items: center; gap: 8px; }
 .stand-scale-track i { display: block; height: 6px; background: var(--navy); flex: none; }
 .stand-scale-note { grid-column: 1 / -1; grid-row: 2; padding-top: 2px; }
+.stand-legend { grid-column: 1 / -1; grid-row: 3; padding-top: 2px; }
 .stand-compact .srow { grid-template-columns: 26px 30px minmax(0, 1fr) 74px; column-gap: 8px; padding: 0 12px 0 16px; }
 .stand-compact .pos { font-size: 22px; }
 .stand-compact .bib { width: 30px; height: 30px; font: 700 20px/30px var(--race); }

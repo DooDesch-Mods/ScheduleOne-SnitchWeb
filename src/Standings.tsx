@@ -34,6 +34,7 @@ export function Standings({
           <span>1 ms</span>
         </span>
         <span className="stand-scale-note">Same scale on every row, 0-{scaleMax} ms</span>
+        <span className="stand-legend">ms = time per frame. 16.7 ms = 60 fps.</span>
       </div>
     </div>
   );
@@ -50,22 +51,19 @@ function StandingRow({ r, index, scaleMax, rowHeight }: { r: Rider; index: numbe
           ? "Time inside no section: frame mean minus the summed section means"
           : `${fmt(r.calls, 0)} calls/frame - worst frame ${fmt(r.worst, 3)} ms`,
       ];
-  const msText = r.dnf
-    ? `no report for ${fmt(r.silentFor, 0)} s`
-    : r.unattributed
-      ? `${fmt(r.ms)} ms - ${fmt(r.pct, 0)}% of frame`
-      : `${fmt(r.ms)} ms`;
+  const msText = r.dnf ? `no report for ${fmt(r.silentFor, 0)} s` : `${fmt(r.ms)} ms`;
+  const place = r.dnf ? "DNF" : r.unattributed ? "Game" : `Position ${r.rank}`;
   return (
     <div
       role="listitem"
       tabIndex={0}
-      className={`srow${r.isLeader ? " lead" : ""}${r.dnf ? " dnf" : ""}`}
+      className={`srow${r.isSlowest ? " lead" : ""}${r.dnf ? " dnf" : ""}`}
       style={{ transform: `translateY(${index * rowHeight}px)`, height: rowHeight }}
       title={details.join("\n")}
-      aria-label={`${r.dnf ? "DNF" : `Position ${r.rank}`}, bib ${r.bib}. ${details.join(". ")}`}
+      aria-label={`${place}, bib ${r.bib}. ${details.join(". ")}`}
     >
-      {r.isLeader && <span className="lead-mark" aria-hidden />}
-      <span className="pos">{r.dnf ? "-" : r.rank}</span>
+      {r.isSlowest && <span className="lead-mark" aria-hidden />}
+      <span className="pos">{r.dnf ? "-" : r.unattributed ? "" : r.rank}</span>
       <Bib n={r.bib} color={r.color} />
       <span className="srow-main">
         <span className="srow-name">
@@ -88,11 +86,18 @@ function StandingRow({ r, index, scaleMax, rowHeight }: { r: Rider; index: numbe
       </span>
       {r.dnf ? (
         <span className="gap dnf-tag">DNF</span>
-      ) : r.isLeader ? (
-        <span className="gap lead-tag">Leader</span>
+      ) : r.isSlowest ? (
+        <span className="gap lead-tag">Slowest</span>
+      ) : r.unattributed ? (
+        <span className="gap" />
       ) : (
-        <span className="gap">+{fmt(r.gap)} ms</span>
+        <span className="gap">{shareText(r.share)}</span>
       )}
     </div>
   );
+}
+
+/** A mod's share of the whole frame: "2 %", and "<1 %" below one percent so a small cost never reads as zero. */
+export function shareText(p: number): string {
+  return !(p >= 1) ? "<1 %" : `${Math.round(p)} %`;
 }
